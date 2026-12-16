@@ -66,7 +66,7 @@ public class RecipeController {
     }
 
     @GetMapping
-    @Operation(summary = "Search recipes", description = "Filters nlbine with AND. includeIngredients matches any listed ingredient; excludeIngredients removes recipes containing any listed ingredient.")
+    @Operation(summary = "Search recipes", description = "Filters combine with AND. includeIngredients matches any listed ingredient; excludeIngredients removes recipes containing any listed ingredient.")
     public Page<RecipeResponse> search(
             @Parameter(description = "Filter on vegetarian status") @RequestParam(required = false) Boolean vegetarian,
             @Parameter(description = "Exact number of servings") @RequestParam(required = false) @Positive Integer servings,

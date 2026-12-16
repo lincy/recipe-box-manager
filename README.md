@@ -10,22 +10,36 @@ A small Java 21 REST application for creating, updating, deleting, fetching, and
 - Search filters can be combined and support vegetarian status, servings, ingredients, and instruction text.
 
 
-## Run the application
+## Run with Docker Compose
 
-Requirements: Docker with Compose. From this directory:
+Requirements: Docker with Compose.
 
-```bash
+In PowerShell, copy the example environment file the first time you run the app:
+
+```powershell
+Copy-Item .env.example .env
 docker compose up --build
 ```
 
-The API listens on `http://localhost:8080`. PostgreSQL stores data in a named Docker volume, so recipes remain after the app is restarted. Liquibase creates and versions the database schema automatically. Compose uses development defaults for local use; set `DB_PASSWORD` to a managed secret for any shared or production deployment.
+The API listens on http://localhost:8080. PostgreSQL stores data in a named Docker volume, so recipes remain after the app is stopped. Liquibase creates and updates the database schema automatically.
 
-Stop the services with `docker compose down`. The named database volume is retained.
+The example credentials are for local development. Set a suitable DB_PASSWORD for any shared or production deployment.
 
-For running from an IDE or Maven, use Java 21 and Maven 3.9+, start PostgreSQL 16, and set the local profile and database credentials. With PowerShell:
+Stop the services with:
+
+```powershell
+docker compose down
+```
+
+##  Run locally with Maven
+
+Requirements: Java 21, Maven 3.9+, and PostgreSQL 16.
+
+Start PostgreSQL with a database named recipes and a user/password matching the values below. Then run:
 
 ```powershell
 $env:SPRING_PROFILES_ACTIVE = "local"
+$env:DB_URL = "jdbc:postgresql://localhost:5432/recipes"
 $env:DB_USERNAME = "recipes"
 $env:DB_PASSWORD = "recipes-local"
 mvn spring-boot:run
@@ -33,7 +47,7 @@ mvn spring-boot:run
 
 ## Run tests
 
-The unit test uses Mockito. Integration tests start PostgreSQL 16 with Testcontainers, so Docker must be running:
+The unit tests use Mockito. The integration tests use Testcontainers to start PostgreSQL, so Docker must be running.
 
 ```bash
 mvn clean verify
@@ -65,6 +79,7 @@ Example create request:
 }
 ```
 
+
 Search filters combine with AND. Ingredient names and instruction search ignore case. Include matching accepts any listed ingredient; exclusion removes a recipe containing any listed ingredient. Servings is an exact match.
 
 ```text
@@ -73,6 +88,8 @@ GET /api/v1/recipes?servings=4&includeIngredients=potatoes
 GET /api/v1/recipes?excludeIngredients=salmon&instructionSearch=oven
 ```
 
-Use comma-separated values for multiple ingredients. Results are paginated with zero-based `page` (default `0`) and `size` (default `20`, maximum `100`). Invalid requests return `400`; unknown IDs return `404`; creation returns `201`; deletion returns `204`.
+Use comma-separated values for multiple ingredients. Results are paginated with zero-based page (default 0) and size (default 20, maximum 100).
 
-Recipe names are unique, ignoring case and surrounding spaces. A duplicate create or update returns `409 Conflict`.
+Invalid requests return 400; unknown recipe IDs return 404; duplicate recipe names return 409; successful creation returns 201; successful deletion returns 204.
+
+Recipe names are unique regardless of case and surrounding spaces.
