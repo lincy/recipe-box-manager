@@ -76,11 +76,3 @@ GET /api/v1/recipes?excludeIngredients=salmon&instructionSearch=oven
 Use comma-separated values for multiple ingredients. Results are paginated with zero-based `page` (default `0`) and `size` (default `20`, maximum `100`). Invalid requests return `400`; unknown IDs return `404`; creation returns `201`; deletion returns `204`.
 
 Recipe names are unique, ignoring case and surrounding spaces. A duplicate create or update returns `409 Conflict`.
-
-## Design and operational notes
-
-See [ARCHITECTURE.md](ARCHITECTURE.md) for the architecture and database decisions. [INTERVIEW_NOTES.md](INTERVIEW_NOTES.md) has concise discussion points on the assignment and related security/EUDIW topics. Authentication and caching are intentionally outside this small recipe API's scope.
-
-## Repository
-
-The folder is ready to commit to the private repository you provide. No public repository is created by this project.
